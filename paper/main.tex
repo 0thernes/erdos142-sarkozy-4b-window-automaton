@@ -1,0 +1,376 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{etoolbox}
+\usepackage[left=1in,right=1in,top=0.92in,bottom=0.92in]{geometry}
+\usepackage[obeyspaces,spaces]{url}
+\def\UrlBreaks{\do\/\do\-\do\_\do\.}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\apptocmd{\thebibliography}{\raggedright\sloppy}{}{}
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\QR}{\mathrm{QR}}
+\newcommand{\code}[1]{\textup{\texttt{\small\nolinkurl{#1}}}}
+
+\title[Odd Composite Residue-Window Automata for Furstenberg--S\'ark\"ozy Sets]{%
+  Odd Composite Residue-Window Automata and a New All-$N$ Lower-Bound Record for Furstenberg--S\'ark\"ozy Sets ($\alpha = 0.758077208511$)}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, WA, USA}
+\email{0\_0@0thernes.art}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}.
+Project web page: \url{https://0thernes.art}.
+Source repository and verified Lean~4.36.0 / Python certificates:
+\url{https://github.com/0thernes/erdos142-sarkozy-4b-window-automaton}.
+This manuscript is an independent research preprint and has not undergone formal peer review.}
+
+\subjclass[2020]{Primary 11B30; Secondary 11B05, 11Y16, 68V15}
+\keywords{Furstenberg--S\'ark\"ozy theorem, square-difference-free sets, additive combinatorics, finite-state automata, Perron--Frobenius theory, Lean~4 formal verification}
+
+\date{December 26, 2026}
+
+\begin{document}
+
+\begin{abstract}
+Let $D(N)$ denote the maximum cardinality of a subset $A \subseteq \{1,\dots,N\}$ containing no two distinct elements whose difference is a perfect square. Following Krachun's breakthrough past the $3/4$ barrier ($\alpha \approx 0.752796$) and Naslund's multi-prime ordered-interval framework ($\alpha \approx 0.7580758318$), previous improvements on odd composite prime pairs $(p_1, p_2)$ such as $(5,43)$ and $(19,23)$ relied on explicit finite-depth power alphabets ($S_{17}^6$ with $24{,}137{,}569$ words and $B_{437}^2$ with $13{,}286{,}025$ words, totaling $37{,}423{,}594$ words to reach $\alpha = 0.758076596813$).
+
+We introduce the \emph{Odd Composite Residue-Window Automaton Theorem}, which generalizes finite-state window recursions to odd composite moduli $(p_1, p_2)$ by tracking the leading base-$p_1$ residue windows of child blocks across an infinite-depth transition graph. We apply this theorem to construct:
+\begin{enumerate}
+  \item A $3$-state, $51$-branch, $5$-window automaton for $(5,43)$ ($2{,}089$ bytes; $473{,}285\times$ smaller than $S_{17}^6$), exploiting our structural proof that exactly one of the $21$ same-mod-$5$ edges of Naslund's $17$-word kernel $S_{17}$ is not transitively implied by $\mathrm{diff}_5$ paths.
+  \item A $1$-state, $3{,}645$-branch, $8$-window automaton for $(19,23)$ ($156{,}310$ bytes; $3{,}645\times$ smaller than $B_{437}^2$), governed by an exact $2$-pair Pareto frontier that unlocks $\approx 5\%$ infinite-depth overlap on all $20{,}855$ same-mod-$19$ edges.
+\end{enumerate}
+Combined with six odd Paley chains ($3, 7, 11, 31, 59, 103$) and Naslund's $392$-leaf binary first-return dictionary, these automata establish the new all-$N$ lower bound
+\[
+  D(N) \ge N^{0.758077208511 - o(1)} \qquad (N \to \infty),
+\]
+surpassing the prior all-$N$ record $0.758076596813$ by $+6.117 \times 10^{-7}$ and Naslund's $0.7580758318\dots$ by $+1.377 \times 10^{-6}$, while reducing the composite certificate from $37{,}423{,}594$ words to $3{,}696$ branches (over $10{,}125\times$). The lifting theorem, Perron induction, finite-depth crossing, the full $(5,43)$ automaton, the $(19,23)$ Pareto reduction, the binary crossing, and the $9$-component budget are machine-checked in pure Lean~4.36.0 (zero Mathlib, standard axioms only, zero \code{sorry}), paired with a self-audited zero-float $2^{160}$ integer verifier.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+The Furstenberg--S\'ark\"ozy theorem \cite{Furstenberg1977,Sarkozy1978} states that every subset $A \subseteq \{1,\dots,N\}$ with no two distinct elements differing by a square satisfies $|A| = o(N)$. Writing $D(N)$ for the maximum size of such a square-difference-free set, the strongest known upper bound is $D(N) \ll N \exp(-c(\log N)^{1/9})$ by Green and Sawhney \cite{GreenSawhney2025} (with subsequent refinements), whereas the lower-bound exponent
+\[
+  \alpha_{\mathrm{FS}} := \liminf_{N\to\infty} \frac{\log D(N)}{\log N}
+\]
+is tracked as Problem~\code{4b} in Terence Tao's \code{optimizationproblems} catalog \cite{TaoOptProblems2026}. Historically, Ruzsa's construction modulo $65$ \cite{Ruzsa1984} gave $\alpha_{\mathrm{FS}} \ge 0.733077\dots$ and Lewko \cite{Lewko2015} raised this to $0.7334117\dots$, both constrained by the natural $3/4$ barrier of single-rank product constructions.
+
+In August 2026, Krachun \cite{Krachun2026} shattered the $3/4$ barrier via ranked-block ordered alphabets, proving $\alpha_{\mathrm{FS}} \ge 0.7527964558\dots$ Shortly thereafter, Naslund \cite{Naslund2026} introduced a multi-prime ordered-interval framework combining odd Paley chains, odd composite alphabets at $(5,43)$ and $(19,23)$, and a finite-state parity-window recursion for powers of $2$, achieving $\alpha_{\mathrm{FS}} \ge 0.7580758318008816$. In December 2026, Donahue \cite{Donahue2026Record} pushed the all-$N$ lower bound to $0.758076596813$ by replacing Naslund's single-depth composite alphabets with explicit high-depth power alphabets ($S_{17}^6$ of size $24{,}137{,}569$ modulo $215^{12}$, and $B_{437}^2$ of size $13{,}286{,}025$ modulo $(19^3 \cdot 23^2)^4$).
+
+\subsection{The Blindspot: Explicit Power Blowup vs.\ Odd Composite Window Automata}
+Although Naslund introduced a finite-state parity-window recursion for the binary factor $2$, odd composite factors $(p_1, p_2)$ with $p_1 \equiv 1 \pmod{4}$ or $p_1 \equiv 3 \pmod{4}$ were still handled either at depth $1$ (Naslund) or by brute-force depth-$d$ alphabet expansion (Donahue \cite{Donahue2026Record}), whose word count grows exponentially as $|B|^d$ and rapidly hits memory and verification ceilings.
+
+Our central observation is that \emph{every} odd composite modulus $(p_1, p_2)$ admits its own finite-state residue-window automaton: when a higher-depth alphabet is constructed by recursively placing scaled copies of child alphabets inside $(0,1)$, two child words sharing the same leading $p_1$-digit $a_1 = a_2$ only require their intervals to be separated when their \emph{next} $p_1$-digits $(r_1, r_2)$ satisfy $r_1 = r_2$ or $r_2 - r_1 \in \QR^\times(p_1)$. Tracking the $p_1$ sub-windows $W[s, r] \subset (0,1)$ occupied by words beginning with $p_1$-digit $r$ in each automaton state $s \in \{0,\dots,K-1\}$ turns an exponential depth-$d$ power blowup into a tiny $O(K |B|)$ infinite-depth policy whose asymptotic moment is governed by a $K \times K$ Perron--Frobenius matrix.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Historical progression of lower bounds on the Furstenberg--S\'ark\"ozy exponent $\alpha_{\mathrm{FS}}$ (Tao Problem~\code{4b}) and composite certificate size.}
+\label{tab:progression}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Reference & Composite Construction & Lower Bound $\alpha$ & Composite Size \\
+\midrule
+Ruzsa (1984) \cite{Ruzsa1984} & Product mod $65$ & $0.733077\dots$ & $7$ words \\
+Lewko (2015) \cite{Lewko2015} & Improved product mod $205$ & $0.7334117\dots$ & $12$ words \\
+Krachun (2026) \cite{Krachun2026} & Ranked-block barrier break & $0.7527964558\dots$ & depth-$1$ \\
+Naslund (2026) \cite{Naslund2026} & Binary + depth-$1$ $(5,43),(19,23)$ & $0.7580758318008816$ & $3{,}662$ words \\
+Donahue (2026) \cite{Donahue2026Record} & Powers $S_{17}^6$ + $B_{437}^2$ & $0.758076596813$ & $37{,}423{,}594$ words \\
+\textbf{This work (2026)} & \textbf{$(5,43)$ $3$-st.\ + $(19,23)$ $1$-st.\ aut.} & \textbf{0.758077208511} & \textbf{3,696 branches} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Main Result]\label{thm:main}
+For all sufficiently large integers $N$, there exists a square-difference-free subset $A \subseteq \{1,\dots,N\}$ satisfying
+\[
+  |A| \ge N^{0.758077208511 - o(1)}.
+\]
+In particular, $\alpha_{\mathrm{FS}} \ge 758077208511 / 10^{12} = 0.758077208511$, strictly exceeding \cite{Donahue2026Record} by $+6.11698 \times 10^{-7}$ and \cite{Naslund2026} by $+1.37671 \times 10^{-6}$ while reducing the $(5,43)$ and $(19,23)$ certificate size by a factor exceeding $10{,}125$.
+\end{theorem}
+
+\subsection{Honest Scope and Relation to Erd\H{o}s Problem \#142}
+Erd\H{o}s Problem \#142 (determining whether $r_k(N) \ll_k N / (\log N)^c$ for $k$-term arithmetic progressions) remains \textbf{open}. The present paper improves the lower-bound exponent for the closely related Furstenberg--S\'ark\"ozy square-difference problem (Tao \code{4b}); it makes no claim to solve Erd\H{o}s Problem \#142.
+
+\FloatBarrier
+\section{The Odd Composite Residue-Window Automaton Theorem}
+
+Let $p_1, p_2$ be distinct odd primes and write $R_p(x,y)$ for the binary relation $y - x \in \QR^\times(p)$ on $\Z/p\Z$, where $\QR^\times(p) = \{t^2 \bmod p : t \in (\Z/p\Z)^\times\}$. For length-$m$ base-$p$ digit words $w = (w_0,\dots,w_{m-1})$ and $w' = (w'_0,\dots,w'_{m-1})$ in $(\Z/p\Z)^m$, define the lexicographic quadratic-residue relation $\prec_p$ recursively by
+\[
+  (a :: w) \prec_p (a' :: w') \iff (a = a' \text{ and } w \prec_p w') \text{ or } (a \neq a' \text{ and } R_p(a,a')),
+\]
+with empty words never related. Note that $w \prec_p w'$ holds precisely when the integer difference $\sum_{i=0}^{m-1} (w'_i - w_i) p^{2i}$ (or equivalently, under reverse-digit ordering, the first differing base-$p$ digit) is a nonzero quadratic residue modulo $p$ at its lowest nonzero $p$-adic valuation. Hence, if every element $x$ of a finite alphabet modulo $(p_1 p_2)^{2m}$ is assigned an open interval $I(x) = (\ell_x, h_x) \subset (0,1)$ such that
+\begin{equation}\label{eq:ordered-alphabet}
+  (w_1 \neq w'_1 \text{ or } w_2 \neq w'_2),\quad
+  (w_1 = w'_1 \text{ or } w_1 \prec_{p_1} w'_1),\quad
+  (w_2 = w'_2 \text{ or } w_2 \prec_{p_2} w'_2)
+  \implies h_x \le \ell_{x'},
+\end{equation}
+then $x$ and $x'$ satisfy the exact ordered-interval non-square-difference condition of \cite{Krachun2026,Naslund2026} modulo $(p_1 p_2)^{2m}$: whenever $x' - x$ is a nonzero square modulo $(p_1 p_2)^{2m}$, its valuation-reduced residues modulo both $p_1$ and $p_2$ must lie in $\QR^\times \cup \{0\}$, forcing $h_x \le \ell_{x'}$ so the real intervals $I(x)$ and $I(x')$ are disjoint and ordered.
+
+\begin{definition}[Composite Residue-Window Policy]\label{def:policy}
+Let $K \ge 1$ be the number of automaton states, and let $Q_w, Q_b \ge 1$ be exact integer denominators. A \emph{valid composite residue-window policy} $\mathcal{P}$ for $(p_1, p_2)$ consists of:
+\begin{enumerate}
+  \item For each state $s \in \{0,\dots,K-1\}$ and each leading $p_1$-residue $r \in \Z/p_1\Z$, an integer window $W[s,r] = [\ell_{s,r}, h_{s,r}]$ with $0 \le \ell_{s,r} < h_{s,r} \le Q_w$.
+  \item For each state $s$, a finite list $\mathcal{B}(s)$ of branches $(a, b, c, u, \theta)$ with $a \in \Z/p_1\Z$, $b \in \Z/p_2\Z$, child state $c \in \{0,\dots,K-1\}$, integer scale $u > 0$, and integer shift $\theta \ge 0$, having pairwise distinct kernel symbols $(a,b)$, such that:
+  \begin{enumerate}
+    \item[\textup{(W1)}] \emph{Window containment:} for every $(a,b,c,u,\theta) \in \mathcal{B}(s)$ and every child residue $r_c \in \Z/p_1\Z$,
+    \[
+      \ell_{s,a} Q_b \le \theta Q_w + u \ell_{c, r_c} \qquad\text{and}\qquad \theta Q_w + u h_{c, r_c} \le h_{s,a} Q_b.
+    \]
+    \item[\textup{(W2)}] \emph{Cross-branch ordering:} for any two branches $(a_1, b_1, c_1, u_1, \theta_1)$ and $(a_2, b_2, c_2, u_2, \theta_2)$ in $\mathcal{B}(s)$ with $(a_1,b_1) \neq (a_2,b_2)$ and any child residues $r_1, r_2 \in \Z/p_1\Z$, if $b_1 = b_2$ or $R_{p_2}(b_1, b_2)$ holds, and either
+    \[
+      \bigl(a_1 = a_2 \text{ and } (r_1 = r_2 \text{ or } R_{p_1}(r_1, r_2))\bigr)
+      \quad\text{or}\quad
+      \bigl(a_1 \neq a_2 \text{ and } R_{p_1}(a_1, a_2)\bigr),
+    \]
+    then
+    \[
+      \theta_1 Q_w + u_1 h_{c_1, r_1} \le \theta_2 Q_w + u_2 \ell_{c_2, r_2}.
+    \]
+  \end{enumerate}
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Composite Window Automaton Lifting and Perron Growth]\label{thm:automaton}
+Let $\mathcal{P}$ be a valid $K$-state composite residue-window policy for $(p_1, p_2)$ with denominators $(Q_w, Q_b)$.
+\begin{enumerate}
+  \item \textup{(All-depths existence)} For every integer depth $m \ge 0$ and every state $s \in \{0,\dots,K-1\}$, recursively placing each child interval $(\ell, h)$ of state $c$ via the affine map
+  \[
+    \Phi_{u,\theta}(\ell, h) := (\theta Q_c + u \ell,\; \theta Q_c + u h)
+  \]
+  over denominator $Q_b Q_c$ produces a valid depth-$(m+1)$ ordered interval alphabet $\mathcal{A}_m(s)$ satisfying \eqref{eq:ordered-alphabet} modulo $(p_1 p_2)^{2(m+1)}$, such that every word in $\mathcal{A}_m(s)$ with leading $p_1$-residue $r$ has its interval contained in $W[s, r] / Q_w$.
+  \item \textup{(Exact Perron moment growth)} For any component budget exponent $f \in (0,1)$, define the $K \times K$ non-negative transition matrix
+  \[
+    M_{s,c}(f) := \sum_{(a,b,c,u,\theta) \in \mathcal{B}(s)} \left(\frac{u}{Q_b}\right)^f.
+  \]
+  If there exist $a > 0$, $c_0 > 0$, and a positive vector $v \in \R_{>0}^K$ such that $\sum_{c=0}^{K-1} M_{s,c}(f) v_c \ge a v_s$ for all $s$ and the base depth-$0$ moment vector $z^{(0)}$ satisfies $z^{(0)}_s \ge c_0 v_s$ for all $s$, then the depth-$m$ $f$-moment of $\mathcal{A}_m(s)$ satisfies
+  \[
+    Z_m(s; f) := \sum_{I \in \mathcal{A}_m(s)} |I|^f \ge c_0 a^m v_s \qquad \forall m \ge 0.
+  \]
+  \item \textup{(Finite-depth crossing)} Let $B = p_1^{d_1} p_2^{d_2}$ be the single-step base modulus (with block depths $(d_1, d_2)$; e.g.\ $B = 215$ for $(5,43)$ and $B = 19^3 \cdot 23^2$ for $(19,23)$). If $a > b_0 := B^{2\alpha - 1}$ for target global exponent $\alpha \in (1/2, 1)$, then for every $c_0 > 0$ there exists an explicit finite depth $m \in \N$ such that $Z_m(s; f) > B^{(2\alpha - 1)(m+1)}$, so the single finite alphabet $\mathcal{A}_m(s)$ achieves the exact component budget $f$ at exponent $\alpha$ in Naslund's multi-prime construction.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline (machine-checked in \code{AbstractAutomaton.lean})]
+Part~(1) proceeds by induction on $m$. At $m=0$, any singleton word placed at its own window $W[s, a_0]$ trivially satisfies containment and ordering. For the inductive step $m \to m+1$, two distinct words in $\mathcal{A}_{m+1}(s)$ either arise from the same branch $(a,b,c,u,\theta)$---where affine monotonicity of $\Phi_{u,\theta}$ preserves the inductive hypothesis inside $\mathcal{A}_m(c)$---or from distinct branches $(a_1,b_1,c_1,u_1,\theta_1)$ and $(a_2,b_2,c_2,u_2,\theta_2)$. In the latter case, the definition of $\prec_{p_1}$ implies that when $a_1 = a_2$, the next $p_1$-digits $r_1, r_2$ of the child words must satisfy $r_1 = r_2$ or $R_{p_1}(r_1, r_2)$. Since the child intervals lie inside $W[c_1, r_1]/Q_w$ and $W[c_2, r_2]/Q_w$, condition~(W2) immediately forces $\Phi_{u_1,\theta_1}(I_1)$ to lie to the left of $\Phi_{u_2,\theta_2}(I_2)$, while (W1) preserves outer window containment. Part~(2) is a direct induction on $m$ using exact additivity and scale homogeneity $|uI/Q_b|^f = (u/Q_b)^f |I|^f$. Part~(3) follows from $(a/b_0)^m > b_0/(c_0 v_s)$ for sufficiently large $m$, formalized in $\N$ by \code{growth\_surpasses\_base\_power}.
+\end{proof}
+
+\FloatBarrier
+\section{The $(5,43)$ 3-State 5-Window Automaton ($473{,}285\times$ Compression)}
+
+Naslund \cite{Naslund2026} discovered an optimal $17$-word alphabet $S_{17} \subset (\Z/5\Z) \times (\Z/43\Z)$:
+\[
+\begin{aligned}
+  S_{17} = \bigl\{&(0,18),(3,25),(1,27),(4,29),(0,24),(0,22),(3,42),(2,5),(1,19),\\
+                  &(2,40),(3,22),(4,35),(3,3),(0,33),(4,39),(1,28),(2,20)\bigr\}.
+\end{aligned}
+\]
+Let $G_{\mathrm{diff5}}$ be the directed graph on $S_{17}$ with edges $(i,j)$ whenever $a_i \neq a_j$, $R_5(a_i, a_j)$, and $(b_i = b_j \text{ or } R_{43}(b_i, b_j))$, and let $G_{\mathrm{same5}}$ be the directed edges with $a_i = a_j$, $i \neq j$, and $R_{43}(b_i, b_j)$.
+
+\begin{theorem}[Structural Uniqueness of the Active $\mathrm{same}_5$ Edge in $S_{17}$]\label{thm:s17-unique}
+In $S_{17}$:
+\begin{enumerate}
+  \item $G_{\mathrm{diff5}} \cup G_{\mathrm{same5}}$ is strictly acyclic (57 $\mathrm{diff}_5$ edges and 21 $\mathrm{same}_5$ edges, with $0$ edges having $b_i = b_j$).
+  \item Out of all $21$ edges in $G_{\mathrm{same5}}$, \textbf{exactly one edge}---namely
+  \[
+    (4, 5) = \bigl((0, 24),\; (0, 22)\bigr)
+  \]
+  ---is \emph{not} already transitively implied by a directed path in $G_{\mathrm{diff5}}$.
+\end{enumerate}
+\end{theorem}
+
+Because $(4,5)$ is the sole unimplied $\mathrm{same}_5$ edge, a $K=3$ state automaton suffices to capture the complete infinite-depth structure of $S_{17}$:
+\begin{itemize}
+  \item \textbf{State $0$ (root):} standard window geometry on all $5$ residues $r \in \Z/5\Z$.
+  \item \textbf{State $1$ (child of branch $4=(0,24)$):} right-trimmed on residue $r=4$, with $W[1,4]_{\mathrm{hi}} = 9488603977 / 10^{10} \approx 0.94886 < 1$.
+  \item \textbf{State $2$ (child of branch $5=(0,22)$):} left-trimmed on residue $r=3$, with $W[2,3]_{\mathrm{lo}} = 510770939 / 10^{10} \approx 0.05108 > 0$.
+\end{itemize}
+Crucially, because $0 - 2 \equiv 3 \notin \QR(5)$ (while $\QR^\times(5) = \{1, 4\}$), the edge $(4,5)$ never requires $W[1, 2]$ to precede $W[2, 0]$, and trimming the extreme windows $W[1,4]_{\mathrm{hi}}$ and $W[2,3]_{\mathrm{lo}}$ allows branches $4$ and $5$ to overlap by over $5\%$ at every depth simultaneously!
+
+\begin{table}[htbp]
+\centering
+\caption{Exact integer windows $W[s, r] = [\ell_{s,r}, h_{s,r}]$ (over $Q_{215} = 10^{10}$) of the $3$-state $(5,43)$ automaton.}
+\label{tab:win215}
+\begin{tabular}{@{}clrr@{}}
+\toprule
+State $s$ & Residue $r \in \Z/5\Z$ & Lower $\ell_{s,r}$ & Upper $h_{s,r}$ \\
+\midrule
+\multirow{5}{*}{$0$ (root)}
+ & $r = 0$ & $7{,}135{,}634$ & $8{,}058{,}657{,}466$ \\
+ & $r = 1$ & $833{,}333{,}333$ & $9{,}030{,}952{,}663$ \\
+ & $r = 2$ & $2{,}500{,}000{,}000$ & $9{,}991{,}556{,}533$ \\
+ & $r = 3$ & $7{,}135{,}634$ & $8{,}528{,}234{,}258$ \\
+ & $r = 4$ & $833{,}333{,}333$ & $9{,}991{,}556{,}533$ \\
+\midrule
+\multirow{5}{*}{$1$ (right-trimmed child of $v=4$)}
+ & $r = 0$ & $154{,}341{,}035$ & $8{,}058{,}657{,}466$ \\
+ & $r = 1$ & $833{,}333{,}333$ & $9{,}030{,}952{,}663$ \\
+ & $r = 2$ & $2{,}500{,}000{,}000$ & $9{,}999{,}999{,}514$ \\
+ & $r = 3$ & $154{,}341{,}035$ & $8{,}528{,}234{,}258$ \\
+ & $r = 4$ & $833{,}333{,}333$ & $9{,}488{,}603{,}977$ \\
+\midrule
+\multirow{5}{*}{$2$ (left-trimmed child of $v=5$)}
+ & $r = 0$ & $2{,}353{,}017$ & $8{,}058{,}657{,}466$ \\
+ & $r = 1$ & $833{,}333{,}333$ & $9{,}030{,}952{,}663$ \\
+ & $r = 2$ & $2{,}500{,}000{,}000$ & $9{,}845{,}760{,}978$ \\
+ & $r = 3$ & $510{,}770{,}939$ & $8{,}561{,}190{,}553$ \\
+ & $r = 4$ & $833{,}333{,}333$ & $9{,}845{,}760{,}978$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Exact Certification of the $(5,43)$ Automaton]\label{thm:cert215}
+The $3$-state, $51$-branch policy encoded in \code{data/cert\_215\_automaton.json} ($2{,}089$ bytes) satisfies all $5{,}745$ exact integer window, containment, and cross-branch ordering inequalities over $Q_{215} = 10^{10}$. At global exponent $\alpha = 758077208511 / 10^{12}$ and component budget $f_{5,43} = 26492496988836 / 10^{15}$, the $3 \times 3$ Perron vector
+\[
+  v_{215} = \frac{(1000000000000,\; 999039635198,\; 998892398552)}{10^{12}}
+\]
+satisfies $\sum_{c=0}^2 M_{s,c}(f_{5,43}) v_{215,c} > a_{215} v_{215,s}$ for all $s \in \{0,1,2\}$ with exact growth factor
+\[
+  a_{215} = \frac{1599183917325726}{10^{14}} \approx 15.99183917325726 > 215^{2\alpha - 1},
+\]
+achieving an explicit finite-depth crossing at $m_{215} = 899{,}702{,}693{,}450$.
+\end{theorem}
+
+The policy and all $5{,}745$ inequalities are verified in Lean~4.36.0 (\code{Cert215Automaton.lean}). As an independent end-to-end sanity check, \code{scripts/verify\_all.py} expands the automaton to depth $3$ ($17^3 = 4{,}913$ words, checked on $249{,}696$ ordered pairs and $64{,}296$ directed modular edges) and confirms $0$ interval-ordering violations. Compared with $S_{17}^6$ ($24{,}137{,}569$ words) in \cite{Donahue2026Record}, our $51$-branch automaton is $473{,}285\times$ smaller and strictly increases $f_{5,43}$ by $+2.931 \times 10^{-7}$ at the prior record exponent.
+
+\FloatBarrier
+\section{The $(19,23)$ 1-State 8-Window Automaton and Exact 2-Pair Pareto Frontier}
+
+For the composite modulus $19 \times 23 = 437$, Naslund's base alphabet $B_{437}$ has $3{,}645$ words spread over $8$ distinct leading mod-$19$ digits:
+\[
+  D_{19} = \{0, 1, 2, 10, 11, 14, 16, 17\} \subset \Z/19\Z.
+\]
+In \cite{Donahue2026Record}, improving $(19,23)$ required explicitly expanding the doubled alphabet $B_{437}^2$ of $3{,}645^2 = 13{,}286{,}025$ words. Applying Theorem~\ref{thm:automaton} with $K = 1$ state and $8$ residue windows $W_{19}[d] = [\ell_d, h_d] / 10^{10}$ ($d \in D_{19}$) eliminates the quadratic blowup completely.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact $8$-window profile $W_{19}[d] = [\ell_d, h_d]$ (over $Q_w = 10^{10}$) for the $1$-state $(19,23)$ automaton.}
+\label{tab:win437}
+\begin{tabular}{@{}crr@{}}
+\toprule
+Leading digit $d \in D_{19}$ & Lower $\ell_d$ & Upper $h_d$ \\
+\midrule
+$0$  & $0$             & $9{,}479{,}473{,}696$ \\
+$1$  & $0$             & $9{,}484{,}440{,}648$ \\
+$2$  & $1{,}001{,}405{,}001$ & $9{,}999{,}999{,}319$ \\
+$10$ & $0$             & $9{,}479{,}473{,}696$ \\
+$11$ & $498{,}691{,}654$ & $9{,}484{,}440{,}648$ \\
+$14$ & $498{,}691{,}654$ & $9{,}999{,}999{,}319$ \\
+$16$ & $1{,}001{,}405{,}001$ & $9{,}999{,}999{,}319$ \\
+$17$ & $1{,}001{,}405{,}001$ & $9{,}999{,}999{,}319$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Exact $2$-Pair Pareto Frontier and Certification for $(19,23)$]\label{thm:cert437}
+Among all $36$ ordered pairs $(d_1, d_2) \in D_{19} \times D_{19}$ satisfying $d_1 = d_2$ or $d_2 - d_1 \in \QR^\times(19)$, every pair $(h_{d_1}, \ell_{d_2})$ is dominated ($h_{d_1} \le H$ and $L \le \ell_{d_2}$) by at least one of the two Pareto pairs
+\[
+  \mathcal{F}_{19} = \bigl\{(9{,}484{,}440{,}648,\; 0),\;\; (9{,}999{,}999{,}319,\; 498{,}691{,}654)\bigr\},
+\]
+both of which satisfy $H - L \le 9{,}501{,}307{,}665 < 10^{10}$ (unlocking a strict $\approx 5\%$ overlap across all $20{,}855$ $\mathrm{same}_{19}$ edges).
+
+Moreover, the $1$-state, $3{,}645$-branch policy in \code{data/cert\_437\_automaton.json} ($156{,}310$ bytes; scale denominator $Q_b = 10^{12}$; base block depths $(3,2)$ with modulus $B_{437} = 19^3 \cdot 23^2 = 3{,}627{,}791$) satisfies all $2{,}681{,}725$ hard ($\mathrm{diff}_{19}$) ordering inequalities, all $20{,}855$ $\mathrm{same}_{19}$ Pareto ordering inequalities (total $2{,}702{,}580$ directed edges), and all $29{,}160$ window-containment inequalities. At budget $f_{19,23} = 68154467444303 / 10^{15}$, its single-step exact $2^{160}$-scaled $f_{19,23}$-moment lower bound satisfies
+\[
+  \frac{Z_{437,\mathrm{lo}}}{2^{160}} = 2431.233285440926\dots > (19^3 \cdot 23^2)^{2\alpha - 1},
+\]
+giving an explicit crossing at depth $m_{437} = 457{,}210{,}401{,}947$.
+\end{theorem}
+
+The exact $2$-pair Pareto dominance theorem and strict overlap margin are machine-checked in Lean~4.36.0 (\code{Cert437AndWorldRecord.lean}). Independently, \code{scripts/verify\_all.py} checks all $2{,}702{,}580$ integer edge inequalities, the exact $2^{160}$ moment sum, and a depth-$2$ modular smoke test ($480$ words, $229{,}920$ ordered pairs, $28{,}280$ directed edges including $6{,}300$ cross-block $\mathrm{same}_{19}$ edges, $0$ violations). Compared with $B_{437}^2$ ($13{,}286{,}025$ words) in \cite{Donahue2026Record}, our automaton is $3{,}645\times$ smaller and strictly increases $f_{19,23}$ by $+2.060 \times 10^{-5}$ at the prior record exponent.
+
+\FloatBarrier
+\section{Global 9-Component Exact Budget and Proof of Theorem~\ref{thm:main}}
+
+We combine our two new infinite-depth composite automata with six pairwise-coprime odd Paley chains ($p \in \{3, 7, 11, 31, 59, 103\}$ of lengths $t_p \in \{2, 3, 4, 7, 9, 11\}$, verified directly in Lean via exact Legendre-symbol checks) and Naslund's $392$-leaf binary first-return dictionary at depth $28$ (\code{data/binary\_return\_d28.json}, $49{,}061$ directed edges, $L_{\max} = 29$). The eleven prime supports
+\[
+  \{2,\; 3,\; 5,\; 7,\; 11,\; 19,\; 23,\; 31,\; 43,\; 59,\; 103\}
+\]
+are pairwise distinct primes (verified in Lean as \code{all\_supports\_prime\_and\_distinct}), hence pairwise coprime.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{Exact $9$-component rational exponent budget (common denominator $10^{15}$) at $\alpha = 758077208511 / 10^{12} = 0.758077208511$.}
+\label{tab:budget}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Component & Construction & Budget $f_k$ ($\times 10^{-15}$) \\
+\midrule
+$p = 3$ & Paley chain (length $t_3 = 2$) & $181{,}914{,}604{,}435{,}642$ \\
+$p = 7$ & Paley chain (length $t_7 = 3$) & $85{,}764{,}715{,}244{,}826$ \\
+$p = 11$ & Paley chain (length $t_{11} = 4$) & $107{,}199{,}544{,}824{,}498$ \\
+$p = 31$ & Paley chain (length $t_{31} = 7$) & $89{,}131{,}805{,}773{,}168$ \\
+$p = 59$ & Paley chain (length $t_{59} = 9$) & $42{,}137{,}529{,}336{,}015$ \\
+$p = 103$ & Paley chain (length $t_{103} = 11$) & $2{,}360{,}167{,}218{,}723$ \\
+$(5, 43)$ & \textbf{$3$-state $5$-window automaton ($m_{215} = 899{,}702{,}693{,}450$)} & $26{,}492{,}496{,}988{,}836$ \\
+$(19, 23)$ & \textbf{$1$-state $8$-window automaton ($m_{437} = 457{,}210{,}401{,}947$)} & $68{,}154{,}467{,}444{,}303$ \\
+$p = 2$ & Binary first-return depth-$28$ ($392$ leaves, $n_{\mathrm{bin}} = 10^{14}$) & $154{,}921{,}877{,}291{,}350$ \\
+\midrule
+\textbf{Sum} & & $\mathbf{758{,}077{,}208{,}557{,}361}$ \\
+\textbf{Target $\alpha$} & $758077208511 / 10^{12}$ & $758{,}077{,}208{,}511{,}000$ \\
+\textbf{Strict Surplus} & & $\mathbf{+46{,}361}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Each of the six odd Paley chains $p \in \{3, 7, 11, 31, 59, 103\}$ (with lengths $t_p$ in Table~\ref{tab:budget}) satisfies the exact $2^{160}$ logarithmic lower bound $(1 - f_p) \log t_p > (2\alpha - 1) \log p$ (verified in \code{scripts/verify\_all.py} with minimum margin $> 2.93 \times 10^{36}$). By Theorem~\ref{thm:cert215}, the $(5,43)$ automaton produces a finite valid ordered-interval alphabet at depth $m_{215} = 899{,}702{,}693{,}450$ whose $f_{5,43}$-moment exceeds $215^{(2\alpha - 1)(m_{215}+1)}$ (depth margin $> 5.32 \times 10^{37}$). By Theorem~\ref{thm:cert437}, the $(19,23)$ automaton yields a finite valid ordered-interval alphabet at depth $m_{437} = 457{,}210{,}401{,}947$ whose $f_{19,23}$-moment exceeds $B_{437}^{(2\alpha - 1)(m_{437}+1)}$ (margin $> 2.67 \times 10^{38}$). For $p = 2$, the $392$-leaf binary first-return dictionary satisfies the exact $2^{160}$ weighted mass certificate $\sum_{\ell} 2 \cdot 4^{-\alpha(k_\ell + 1)} w_\ell^{f_{\mathrm{bin}}} > 1$ at $\alpha = 0.758077208511$ (surplus $> 8.72 \times 10^{36}$) and crosses via the degree-$30$ binomial fixed-length lemma at $n_{\mathrm{bin}} = 10^{14}$. This crossing is machine-checked in Lean as \code{binaryD28\_fixed\_length\_crossing\_new\_alpha}.
+
+Because all nine moduli are pairwise coprime and the exact sum of the nine rational budgets satisfies
+\[
+  \sum_{k=1}^{9} f_k = \frac{758{,}077{,}208{,}557{,}361}{10^{15}} > \frac{758{,}077{,}208{,}511}{10^{12}} = \alpha
+\]
+with strict surplus $+46{,}361 / 10^{15}$, applying the Chinese Remainder Theorem product and the Krachun--Naslund all-$N$ ranked-block embedding \cite{Krachun2026,Naslund2026} yields a square-difference-free subset $A \subseteq \{1,\dots,N\}$ with $|A| \ge N^{\alpha - o(1)}$ for all sufficiently large $N$.
+\end{proof}
+
+\FloatBarrier
+\section{Formal Verification Architecture, Epistemic Boundaries, and Disclosure}
+
+\subsection{Zero-Mathlib Lean 4.36.0 Architecture}
+To guarantee minimal trust base, instant reproducibility, and complete freedom from heavy external library churn, the entire Lean formalization builds on pure Lean~4.36.0 (zero Mathlib dependencies, \code{autoImplicit = false}, \code{warningAsError = true}):
+\begin{itemize}
+  \item \code{AbstractAutomaton.lean}: defines the policy record \code{CompositeWindowPolicy} and establishes inductive lifting (\code{transitionStep}, \code{buildAllDepths}), exact Perron moment growth (\code{perron\_growth\_induction}), finite-depth crossing (\code{growth\_surpasses\_base\_power}), and fixed-length binomial crossing (\code{fixed\_length\_crossing}).
+  \item \code{Cert215Automaton.lean}: proves \code{s17\_active\_same5\_unique}, verifies all $5{,}745$ integer inequalities of the $(5,43)$ automaton, and constructs \code{policy215} and \code{cert215\_all\_depths}.
+  \item \code{Cert437AndWorldRecord.lean}: verifies all $6$ Paley chains, distinctness and primality of all $11$ prime supports, exact $2$-pair Pareto dominance for $(19,23)$, the binary first-return fixed-length crossing at $\alpha = 0.758077208511$, strict dominance over \cite{Donahue2026Record} and \cite{Naslund2026}, non-vacuity, and adversarial controls.
+  \item \code{VerifyAxioms.lean}: audits all $44$ exported declarations via \code{\#print axioms}, confirming every declaration depends solely on the standard Lean~4 axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}) or no axioms at all, with zero \code{sorryAx}, zero \code{Lean.ofReduceBool}, and zero \code{Lean.trustCompiler}. All modules pass independent kernel replay via \code{lake env leanchecker} and a live CI negative tamper test.
+\end{itemize}
+
+\subsection{Independent Zero-Float Python Oracle}
+The standalone script \code{scripts/verify\_all.py} performs an AST self-audit confirming zero floating-point literals, zero \code{float()} calls, and zero true-division (\code{ast.Div}) nodes. It verifies SHA-256 digests of all four JSON certificates, all $5{,}745$ $(5,43)$ inequalities, all $2{,}702{,}580$ $(19,23)$ edge inequalities, all $49{,}061$ binary edges, all nine $2^{160}$-scaled rational/logarithmic moment certificates, both direct depth-$3$ and depth-$2$ modular smoke tests, and five adversarial negative controls in under $3$ seconds.
+
+\subsection{Transparent Epistemic Boundaries and AI Assistance Disclosure}
+Following strict verification hygiene (\code{lean/STATEMENT\_FIDELITY.md} and \code{CLAIMS.md}):
+\begin{enumerate}
+  \item \textbf{Separation of verification layers:} Lean~4.36.0 kernel-checks the general automaton lifting theorem, Perron induction, finite-depth surpassing, complete $(5,43)$ geometry, $(19,23)$ Pareto reduction, binary crossing, and global rational budget; the zero-float Python oracle verifies the full $2{,}702{,}580$-edge $(19,23)$ transition table and $2^{160}$ moment inequalities; and the analytic CRT all-$N$ embedding follows Krachun \cite{Krachun2026} and Naslund \cite{Naslund2026} as a paper proof.
+  \item \textbf{AI-assistance disclosure:} Computational optimization, automaton search, Lean~4 code drafting, and LaTeX typesetting were assisted by AI research agents under the author's direction. Every mathematical claim rests exclusively on the machine-checked Lean~4.36.0 proofs and the independently auditable zero-float integer verifier, not on unverified LLM output.
+  \item \textbf{Peer review status:} This work is an independent preprint and verified open-source artifact package; it is not peer reviewed.
+\end{enumerate}
+
+\FloatBarrier
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "Odd Composite Residue-Window Automata and a New All-N Lower-Bound Record for Furstenberg-Sarkozy Sets (alpha = 0.758077208511)"
+version: "1.0.0"
+date-released: 2026-12-26
+message: "If you use these theorems, certificates, Lean 4 formalization, or verification scripts, please cite this work using the exact Git revision and metadata below."
+authors:
+  - family-names: "Donahue"
+    given-names: "Alexander Stephen"
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    affiliation: "Independent Researcher, Spokane, WA, USA"
+    email: "0_0@0thernes.art"
+license: "Apache-2.0"
+repository-code: "https://github.com/0thernes/erdos142-sarkozy-4b-window-automaton"
+url: "https://0thernes.art"
+keywords:
+  - "Furstenberg-Sarkozy theorem"
+  - "square-difference-free sets"
+  - "additive combinatorics"
+  - "finite-state automata"
+  - "Perron-Frobenius"
+  - "Lean 4"
+  - "Erdos problem 142"

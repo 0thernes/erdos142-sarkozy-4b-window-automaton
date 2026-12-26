@@ -1,0 +1,46 @@
+'SarkozyWindowAutomaton.placeInterval_monotone' does not depend on any axioms
+'SarkozyWindowAutomaton.placeInterval_cross_precedes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SarkozyWindowAutomaton.placeInterval_sub_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SarkozyWindowAutomaton.transitionStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SarkozyWindowAutomaton.buildAllDepths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SarkozyWindowAutomaton.perron_growth_induction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SarkozyWindowAutomaton.exp_beats_poly_nat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SarkozyWindowAutomaton.growth_surpasses_base_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SarkozyWindowAutomaton.fixed_length_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SarkozyWindowAutomaton.Cert215.s17_card' does not depend on any axioms
+'SarkozyWindowAutomaton.Cert215.s17_strictly_acyclic' does not depend on any axioms
+'SarkozyWindowAutomaton.Cert215.s17_zero_same_mod43_edges' does not depend on any axioms
+'SarkozyWindowAutomaton.Cert215.s17_active_same5_unique' depends on axioms: [propext]
+'SarkozyWindowAutomaton.Cert215.cert215_windows_valid' does not depend on any axioms
+'SarkozyWindowAutomaton.Cert215.cert215_containments_valid' does not depend on any axioms
+'SarkozyWindowAutomaton.Cert215.cert215_ordering_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SarkozyWindowAutomaton.Cert215.cert215_unique_syms_valid' does not depend on any axioms
+'SarkozyWindowAutomaton.Cert215.policy215' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SarkozyWindowAutomaton.Cert215.cert215_all_depths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SarkozyWindowAutomaton.Cert215.adversarial_inverted_window_rejected' does not depend on any axioms
+'SarkozyWindowAutomaton.WorldRecord.paley_chain_3_valid' does not depend on any axioms
+'SarkozyWindowAutomaton.WorldRecord.paley_chain_7_valid' does not depend on any axioms
+'SarkozyWindowAutomaton.WorldRecord.paley_chain_11_valid' does not depend on any axioms
+'SarkozyWindowAutomaton.WorldRecord.paley_chain_31_valid' does not depend on any axioms
+'SarkozyWindowAutomaton.WorldRecord.paley_chain_59_valid' does not depend on any axioms
+'SarkozyWindowAutomaton.WorldRecord.paley_chain_103_valid' does not depend on any axioms
+'SarkozyWindowAutomaton.WorldRecord.all_supports_prime_and_distinct' does not depend on any axioms
+'SarkozyWindowAutomaton.WorldRecord.cert437_windows_valid' does not depend on any axioms
+'SarkozyWindowAutomaton.WorldRecord.cert437_pareto_dominates_all_pairs' does not depend on any axioms
+'SarkozyWindowAutomaton.WorldRecord.cert437_strict_overlap_margin' does not depend on any axioms
+'SarkozyWindowAutomaton.WorldRecord.binaryD28_mass_certificate_new_alpha' depends on axioms: [propext]
+'SarkozyWindowAutomaton.WorldRecord.binaryD28_fixed_length_crossing_new_alpha' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'SarkozyWindowAutomaton.WorldRecord.budget_sum_strictly_exceeds_alpha' does not depend on any axioms
+'SarkozyWindowAutomaton.WorldRecord.strictly_beats_don2026_4b_allN' does not depend on any axioms
+'SarkozyWindowAutomaton.WorldRecord.strictly_beats_nas2026b' does not depend on any axioms
+'SarkozyWindowAutomaton.WorldRecord.compression_exceeds_10000x' does not depend on any axioms
+'SarkozyWindowAutomaton.WorldRecord.non_vacuity_budgets_positive' does not depend on any axioms
+'SarkozyWindowAutomaton.WorldRecord.adversarial_raised_alpha_rejected' does not depend on any axioms
+'Solution.target_perron_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solution.target_finite_depth_surpass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solution.target_cert215_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solution.target_cert437_pareto' does not depend on any axioms
+'Solution.target_binary_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solution.target_world_record_budget' does not depend on any axioms

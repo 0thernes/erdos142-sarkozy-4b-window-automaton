@@ -1,0 +1,7 @@
+lean/.lake/
+paper/build/
+__pycache__/
+*.pyc
+.DS_Store
+_tamper_test.lean
+_ci_tamper_test.lean

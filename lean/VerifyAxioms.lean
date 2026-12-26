@@ -1,0 +1,50 @@
+/- SPDX-License-Identifier: Apache-2.0 -/
+import Solution
+
+#print axioms SarkozyWindowAutomaton.placeInterval_monotone
+#print axioms SarkozyWindowAutomaton.placeInterval_cross_precedes
+#print axioms SarkozyWindowAutomaton.placeInterval_sub_window
+#print axioms SarkozyWindowAutomaton.transitionStep
+#print axioms SarkozyWindowAutomaton.buildAllDepths
+#print axioms SarkozyWindowAutomaton.perron_growth_induction
+#print axioms SarkozyWindowAutomaton.exp_beats_poly_nat
+#print axioms SarkozyWindowAutomaton.growth_surpasses_base_power
+#print axioms SarkozyWindowAutomaton.fixed_length_crossing
+
+#print axioms SarkozyWindowAutomaton.Cert215.s17_card
+#print axioms SarkozyWindowAutomaton.Cert215.s17_strictly_acyclic
+#print axioms SarkozyWindowAutomaton.Cert215.s17_zero_same_mod43_edges
+#print axioms SarkozyWindowAutomaton.Cert215.s17_active_same5_unique
+#print axioms SarkozyWindowAutomaton.Cert215.cert215_windows_valid
+#print axioms SarkozyWindowAutomaton.Cert215.cert215_containments_valid
+#print axioms SarkozyWindowAutomaton.Cert215.cert215_ordering_valid
+#print axioms SarkozyWindowAutomaton.Cert215.cert215_unique_syms_valid
+#print axioms SarkozyWindowAutomaton.Cert215.policy215
+#print axioms SarkozyWindowAutomaton.Cert215.cert215_all_depths
+#print axioms SarkozyWindowAutomaton.Cert215.adversarial_inverted_window_rejected
+
+#print axioms SarkozyWindowAutomaton.WorldRecord.paley_chain_3_valid
+#print axioms SarkozyWindowAutomaton.WorldRecord.paley_chain_7_valid
+#print axioms SarkozyWindowAutomaton.WorldRecord.paley_chain_11_valid
+#print axioms SarkozyWindowAutomaton.WorldRecord.paley_chain_31_valid
+#print axioms SarkozyWindowAutomaton.WorldRecord.paley_chain_59_valid
+#print axioms SarkozyWindowAutomaton.WorldRecord.paley_chain_103_valid
+#print axioms SarkozyWindowAutomaton.WorldRecord.all_supports_prime_and_distinct
+#print axioms SarkozyWindowAutomaton.WorldRecord.cert437_windows_valid
+#print axioms SarkozyWindowAutomaton.WorldRecord.cert437_pareto_dominates_all_pairs
+#print axioms SarkozyWindowAutomaton.WorldRecord.cert437_strict_overlap_margin
+#print axioms SarkozyWindowAutomaton.WorldRecord.binaryD28_mass_certificate_new_alpha
+#print axioms SarkozyWindowAutomaton.WorldRecord.binaryD28_fixed_length_crossing_new_alpha
+#print axioms SarkozyWindowAutomaton.WorldRecord.budget_sum_strictly_exceeds_alpha
+#print axioms SarkozyWindowAutomaton.WorldRecord.strictly_beats_don2026_4b_allN
+#print axioms SarkozyWindowAutomaton.WorldRecord.strictly_beats_nas2026b
+#print axioms SarkozyWindowAutomaton.WorldRecord.compression_exceeds_10000x
+#print axioms SarkozyWindowAutomaton.WorldRecord.non_vacuity_budgets_positive
+#print axioms SarkozyWindowAutomaton.WorldRecord.adversarial_raised_alpha_rejected
+
+#print axioms Solution.target_perron_growth
+#print axioms Solution.target_finite_depth_surpass
+#print axioms Solution.target_cert215_valid
+#print axioms Solution.target_cert437_pareto
+#print axioms Solution.target_binary_crossing
+#print axioms Solution.target_world_record_budget

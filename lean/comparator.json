@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "target_perron_growth",
+    "target_finite_depth_surpass",
+    "target_cert215_valid",
+    "target_cert437_pareto",
+    "target_binary_crossing",
+    "target_world_record_budget"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": false
+}
